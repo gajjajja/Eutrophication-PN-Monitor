@@ -1,8 +1,9 @@
 /*
-Eutrodecector: Phosphorus-Nitrogen Monitor v93
+Eutrodecector: Phosphorus-Nitrogen Monitor v94
 Atish Anuramchand, Arjun Gajja, Shreehan Pawar
 
 Contains serial monitor output for debugging
+Contains PySerial 
 
 Split into 6 functions:
     void setup(): Runs initially- for calibrating.
