@@ -170,11 +170,16 @@ void scanNO3() {
   digitalWrite(LED_NO3, HIGH);
   analogWrite(LED_NO3, 255);
   delay(3000);
+
+  Serial.print("\nN:");
   const float rr = readADC(PHOTODIODE_NO3);
-  float ppm = nitratePPM(rr);
+
+  //float ppm = nitratePPM(rr);
 
   delay(500);
   digitalWrite(LED_NO3, LOW);
+
+  
 
   lcd.clear();
   lcd.print(F("ppm:"));
@@ -293,12 +298,13 @@ float phosphatePPM(float x) {
 //--------------------------
 float readADC(int pin) {
   //Serial Debugging
-  Serial.println("\nreadADC Debugging");
-  Serial.println("the raw photodiode values will now be displayed: ");
+  /*Serial.println("the raw photodiode values will now be displayed: ");
 
   long sum = 0;  //long integer is larger than normal integer, useful for the sum
+  */
   const int samples = 50;
-  int readings[samples];
+  float avg;
+  //int readings[samples];
 
   //Photodiode Warmup
   for (int i = 0; i < 15; i++) {
@@ -306,14 +312,14 @@ float readADC(int pin) {
     delay(1);
   }
 
-  //Store it in a list
   for (int i = 0; i < samples; i++) {
-    readings[i] = analogRead(pin);
-
-    //Debug by displaying the raw photodiode values to diagnose the issue
-    Serial.println(readings[i]);
+    Serial.print(analogRead(pin));
+    Serial.print(",");
   }
 
+  Serial.print("\n");
+
+  /*
 
   //Bubble sort the list
   for (int i = 0; i < samples - 1; i++) {
@@ -345,7 +351,8 @@ float readADC(int pin) {
     }
 
     sum += readings[i];
-  }
+  }*/
+  
 
-  return (float)sum / samples;
+  return avg;
 }
