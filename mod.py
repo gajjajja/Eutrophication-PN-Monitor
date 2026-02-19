@@ -22,27 +22,19 @@ phos_model.fit(X_p, y_p)
 
 print(f'Phosphate R2: {metrics.r2_score(y_p, phos_model.predict(X_p))}')
 
-joblib.dump(phos_model, 'phosphate_model.pkl')
-
-
+#joblib.dump(phos_model, 'phosphate_model.pkl')
 
 '''
-n_data = {
-    '0ppm': [],
-    'mppm': [],
-    '160ppm': [1023, 1023, 1023, 1023]
-}
+n_data = NitrateCalibrator()
+n_data.add_calibration() #Add data points
 
-nitr_ds = pd.DataFrame(n_data)
+n_data.compile_data()
 
-X_n = nitr_ds[['0ppm', '160ppm']]
-
-y_n = nitr_ds.drop(
-    ['0ppm', '160ppm'],
-    axis = 1
-)
+X_n = n_data.x
+Y_n = n_data.y
 
 nitr_model = LinearRegression()
-
 nitr_model.fit(X_n, y_n)
+
+print(f'Nitrate R2: {metrics.r2_score(y_n, nitr_model.predict(X_n))}')
 '''
