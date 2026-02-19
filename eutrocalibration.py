@@ -14,7 +14,7 @@ class Calibration:
     def column_max(self):
         return f'{self.max_ppm}ppm'
     
-    def add_calibration(self, p0, mp, pmax):
+    def add_calibration(self, p0, mp, pmax = 1023):
         self.cals.append([p0, mp, pmax])
     
     def compile_data(self):
