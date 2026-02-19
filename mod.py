@@ -6,18 +6,16 @@ from sklearn import metrics
 import seaborn as sns
 import matplotlib.pyplot as plt
 import joblib
+from eutrocalibration import PhosphateCalibrator, NitrateCalibrator
 
-p_data = { 
-    '0ppm': [],
-    'mppm': [],
-    '10ppm': [1023, 1023, 1023, 1023]
-}
-phos_ds = pd.DataFrame(p_data)
-X_p = phos_ds[['0ppm', '10ppm']]
-y_p = phos_ds.drop(
-    ['0ppm', '10ppm'],
-    axis = 1
-)
+
+p_data = PhosphateCalibrator()
+p_data.add_calibration() #Add data points
+
+p_data.compile_data()
+
+X_p = p_data.x
+y_p = p_data.y
 
 phos_model =  LinearRegression()
 phos_model.fit(X_p, y_p)
