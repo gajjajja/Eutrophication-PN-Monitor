@@ -1,6 +1,8 @@
 import serial
 import time
+from tkinter import *
 
+serial.Serial("/dev/cu.usbserial-1140", 9600, timeout=1).close()
 ser = serial.Serial("/dev/cu.usbserial-1140", 9600, timeout=1)
 time.sleep(2)
 
@@ -11,6 +13,7 @@ def read():
         if line:
 
             try:
+                print(line)
                 line = line.split(':')
                 nutrient = line[0]
                 info = sorted([float(i) for i in line[1].split(",") if i])
@@ -45,7 +48,13 @@ def read():
                 pass
     return None, None
 
-while True:
-    nutrient, reading = read()
-    if reading is not None:
-        ser.write(f"{nutrient}: {reading:.2f}\n".encode())
+try:
+    while True:
+        nutrient, reading = read()
+        if reading is not None:
+            ser.write(f"{nutrient}: {reading:.2f}\n".encode())
+except KeyboardInterrupt:
+    pass
+finally:
+    ser.close()
+

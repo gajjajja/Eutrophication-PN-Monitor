@@ -15,11 +15,16 @@ const int BUTTON_SCROLL = 2;
 const int BUTTON_SELECT = 3;
 
 void setup() {
+  pinMode(LED_PO4, OUTPUT);
+  pinMode(LED_NO3, OUTPUT);
+  
   Serial.begin(9600);
   lcd.init();
   lcd.backlight();
   pinMode(BUTTON_SCROLL, INPUT_PULLUP);
   pinMode(BUTTON_SELECT, INPUT_PULLUP);
+
+  lcd.print(mode ? F("Measure NO3") : F("Measure PO4"));
 }
 void loop() {
   if (!digitalRead(BUTTON_SCROLL)) {
@@ -37,17 +42,37 @@ void loop() {
 
       Serial.print("N");
 
+      digitalWrite(LED_NO3, HIGH);
+
+      analogWrite(LED_NO3, 255);
+
+      delay(200);
+
       readADC(PD_NO3);    
+
+      delay(200);
+
+      digitalWrite(LED_NO3, LOW);
 
     } else {
       lcd.clear();
       lcd.print(F("Measuring"));
 
       Serial.print("P");
+
+      digitalWrite(LED_PO4, HIGH);
+
+      analogWrite(LED_PO4, 255);
+
+      delay(200);
       
       readADC(PD_PO4);
 
+      delay(200);
+
+      digitalWrite(LED_PO4, LOW);
     }
+    delay(350);
   }
 
   if (Serial.available() > 0) {
@@ -57,6 +82,10 @@ void loop() {
     lcd.print(incoming);
 
     while(digitalRead(BUTTON_SELECT) == HIGH);
+
+    lcd.clear();
+    lcd.print(mode ? F("Measure NO3") : F("Measure PO4"));
+
     delay(350);
   }
 }
