@@ -2,9 +2,13 @@ import serial
 import time
 from tkinter import *
 
-serial.Serial("/dev/cu.usbserial-1140", 9600, timeout=1).close()
-ser = serial.Serial("/dev/cu.usbserial-1140", 9600, timeout=1)
+ser = serial.Serial()
+ser.port = "/dev/cu.usbserial-1140"
+ser.baudrate = 9600
+ser.timeout = 1
+ser.dtr = False
 time.sleep(2)
+ser.open()
 
 def read():
     if ser.in_waiting > 0:
