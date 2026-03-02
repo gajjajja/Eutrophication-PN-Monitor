@@ -1,9 +1,13 @@
 import pandas as pd
+import numpy as np
+import matplotlib.pyplot as plt
+from scipy.interpolate import make_interp_spline
 
 class Calibration:
     max_ppm = None
 
-    def __init__(self):
+    def __init__(self, mpa):
+        self.mpa = mpa
         self.cals = []
         self.ds = None
         self.x_val = None
@@ -42,6 +46,45 @@ class Calibration:
             raise ValueError("Data not compiled. Call compile_data() first.")
         
         return self.y_val
+    
+    @property
+    def plot_ds(self):
+        if self.ds is None:
+            raise ValueError("Data not compiled. Call compile_data() first.")
+        
+        data = self.ds.rename(columns={'mp': self.mpa, '0ppm': 0, self.column_max: self.max_ppm})
+        data = data.reset_index().rename(columns={'index': 'row_id'})
+        data_long = data.melt(id_vars='row_id', 
+                  value_vars=[0, self.mpa, self.max_ppm], 
+                  var_name='x_value', 
+                  value_name='y_value')
+        return data_long
+    
+    def plot(self):
+        data_long = self.plot_ds
+        plt.figure(figsize=(8, 5))
+
+        for label, grp in data_long.groupby('row_id'):
+            grp = grp.sort_values('x_value')
+            
+            x = grp['x_value'].values
+            y = grp['y_value'].values
+            
+            x_smooth = np.linspace(x.min(), x.max(), 200)
+            
+            spline = make_interp_spline(x, y, k=2) # k=2 for quadratic curve
+            y_smooth = spline(x_smooth)
+            
+            plt.plot(x_smooth, y_smooth, label=f'Row {label}')
+
+            plt.scatter(x, y, s=40)
+
+        plt.xlabel('Concentration (ppm)')
+        plt.ylabel(f'Raw Value')
+        plt.title(f'Calibration Curves')
+        plt.legend()
+        plt.grid()
+        plt.show()
     
     def __str__(self):
         format = str()
