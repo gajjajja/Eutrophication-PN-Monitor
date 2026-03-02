@@ -1,7 +1,7 @@
 import pandas as pd
 import numpy as np
 import matplotlib.pyplot as plt
-from scipy.interpolate import make_interp_spline
+from scipy.interpolate import interp1d
 
 class Calibration:
     max_ppm = None
@@ -60,6 +60,7 @@ class Calibration:
                   value_name='y_value')
         return data_long
     
+
     def plot(self):
         data_long = self.plot_ds
         plt.figure(figsize=(8, 5))
@@ -67,23 +68,35 @@ class Calibration:
         for label, grp in data_long.groupby('row_id'):
             grp = grp.sort_values('x_value')
             
-            x = grp['x_value'].values
-            y = grp['y_value'].values
+            # Force the values to floats to ensure np.log works correctly
+            x = grp['x_value'].values.astype(float)
+            y = grp['y_value'].values.astype(float)
             
-            x_smooth = np.linspace(x.min(), x.max(), 200)
+            # Ensure no zeros or negatives are passed to the log function
+            # You can filter them or add a tiny offset
+            # 1. Transform x to log-space (handling zeros)
+            # 1e-9 is a safe offset for ppm data
+            x_safe = np.where(x <= 0, 1e-9, x)
+            log_x = np.log(x_safe)
             
-            spline = make_interp_spline(x, y, k=2) # k=2 for quadratic curve
-            y_smooth = spline(x_smooth)
+            # 2. Use 'quadratic' interpolation in log-space for smoothness
+            # This creates a curved line that hits every point exactly
+            interp_func = interp1d(log_x, y, kind='quadratic', fill_value="extrapolate")
+            
+            # 3. Create a smooth range for plotting
+            x_smooth = np.linspace(x_safe.min(), x_safe.max(), 500)
+            log_x_smooth = np.log(x_smooth)
+            
+            y_smooth = interp_func(log_x_smooth)
             
             plt.plot(x_smooth, y_smooth, label=f'Row {label}')
-
             plt.scatter(x, y, s=40)
 
         plt.xlabel('Concentration (ppm)')
-        plt.ylabel(f'Raw Value')
-        plt.title(f'Calibration Curves')
+        plt.ylabel('Raw Value')
+        plt.title('Log-Interpolated Calibration Curves')
         plt.legend()
-        plt.grid()
+        plt.grid(True)
         plt.show()
     
     def __str__(self):
