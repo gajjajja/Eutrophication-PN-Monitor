@@ -8,7 +8,7 @@ import math
 
 #initialization code stuff
 
-phos_mod = load('phosphate_model.pkl')
+#phos_mod = load('phosphate_model.pkl')
 
 def predict_phosphate(photodiode_value):
     mppm = 0.2
