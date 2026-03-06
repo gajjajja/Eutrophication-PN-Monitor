@@ -60,6 +60,69 @@ class Calibration:
                   value_name='y_value')
         return data_long
     
+    def __str__(self):
+        format = str()
+        num = 0
+        for i in self.cals:
+            num+=1
+            format = format+f"Data Entry {num}: 0ppm = {i[0]}, {self.column_max} = {i[2]}, mp = {i[1]}\n"
+        if self.ds is None: 
+            format = format+"\nHas not been compiled"
+        
+        if self.x_val is None or self.y_val is None:
+            format = format+"The "
+            if self.x_val is None: 
+                format = format + "x "
+            if self.x_val is None and self.y_val is None: 
+                format = format + "and "
+            if self.y_val is None: 
+                format = format + "y "
+            format = format + "value have not been split for training."
+
+        return format
+    
+    def plot(self):
+        data_long = self.plot_ds
+        plt.figure(figsize=(8, 5))
+
+        for label, grp in data_long.groupby('row_id'):
+            grp = grp.sort_values('x_value')
+            
+            # Force the values to floats to ensure np.log works correctly
+            x = grp['x_value'].values.astype(float)
+            y = grp['y_value'].values.astype(float)
+            
+            # Ensure no zeros or negatives are passed to the log function
+            # You can filter them or add a tiny offset
+            # 1. Transform x to log-space (handling zeros)
+            # 1e-9 is a safe offset for ppm data
+            x_safe = np.where(x <= 0, 1e-9, x)
+            log_x = np.log(x_safe)
+            
+            # 2. Use 'quadratic' interpolation in log-space for smoothness
+            # This creates a curved line that hits every point exactly
+            interp_func = interp1d(log_x, y, kind='linear', fill_value="extrapolate")
+            
+            # 3. Create a smooth range for plotting
+            x_smooth = np.linspace(x_safe.min(), x_safe.max(), 500)
+            log_x_smooth = np.log(x_smooth)
+            
+            y_smooth = interp_func(log_x_smooth)
+            
+            plt.plot(x_smooth, y_smooth, label=f'Row {label}')
+            plt.scatter(x, y, s=40)
+
+        plt.xlabel('Concentration (ppm)')
+        plt.ylabel('Raw Value')
+        plt.title('Log-Interpolated Calibration Curves')
+        plt.legend()
+        plt.grid(True)
+        plt.show()
+
+    
+
+class PhosphateCalibrator(Calibration):
+    max_ppm = 10
 
     def plot(self):
         data_long = self.plot_ds
@@ -98,31 +161,6 @@ class Calibration:
         plt.legend()
         plt.grid(True)
         plt.show()
-    
-    def __str__(self):
-        format = str()
-        num = 0
-        for i in self.cals:
-            num+=1
-            format = format+f"Data Entry {num}: 0ppm = {i[0]}, {self.column_max} = {i[2]}, mp = {i[1]}\n"
-        if self.ds is None: 
-            format = format+"\nHas not been compiled"
-        
-        if self.x_val is None or self.y_val is None:
-            format = format+"The "
-            if self.x_val is None: 
-                format = format + "x "
-            if self.x_val is None and self.y_val is None: 
-                format = format + "and "
-            if self.y_val is None: 
-                format = format + "y "
-            format = format + "value have not been split for training."
-
-        return format
-    
-
-class PhosphateCalibrator(Calibration):
-    max_ppm = 10
 
 class NitrateCalibrator(Calibration):
     max_ppm = 160

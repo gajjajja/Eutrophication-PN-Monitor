@@ -2,41 +2,118 @@ import serial
 import pandas as pd
 from joblib import load
 from sklearn.linear_model import LinearRegression
-from datetime import date
+from datetime import date, time
 import csv
 import numpy as np
 
-#initialization code stuff
+ser = serial.Serial()
+ser.port = "dev/cu.usbserial-1140"
+ser.baudrate = 9600
+ser.timeout = 1
+ser.dtr = False
+ser.rts = False
+
+ser.open()
+
+time.sleep(2)
 
 phos_mod = load('phosphate_model.pkl')
+nitr_mod = load('nitrate_model.pkl')
 
-def predict_phosphate(photodiode_value, p0, p10 = 1023):
-    mppm = 3
-    predicted_mppm = np.exp(
-        phos_mod.predict([[p0, p10]])[0]
-    )
+def readADC(info):
+    info = sorted(info)
+    sample_amount = len(info)
 
-    ppm_for_model = [0, mppm, 10]
+    median = np.median(info)
+
+    bound = 15
+    upper_bound = (100+bound)/100
+    lower_bound = (100-bound)/100
+
+    max_upper = median * upper_bound
+    min_lower = median * lower_bound
+
+    for i, index in enumerate(info):
+        if index > max_upper or index < min_lower:
+            info[index] = median
+    
+    final_reading = sum(info) / sample_amount
+    return final_reading
+
+def predict(nutrient, zero, saturated, info):
+    if nutrient == "N":
+        limit = 160
+        mppm = 70
+        predicted_mppm = np.exp(nitr_mod.predict([[zero, saturated]])[0])
+
+    elif nutrient == "P":
+        limit = 10
+        mppm = 1
+        predicted_mppm = np.exp(phos_mod.predict([[zero, saturated]])[0])
+    
+    ppm_for_model = [0, mppm, limit]
 
     raw_data = {
-        "Raw": [p0, predicted_mppm, p10],
-        "PPM": [np.log(i + 1) for i in ppm_for_model]
+        "Raw": [zero, predicted_mppm, saturated],
+        "PPM": [np.log(i+1) for i in ppm_for_model]
     }
+
     raw_ds = pd.DataFrame(raw_data)
-    X = raw_ds[['Raw']]
-    y = raw_ds[['PPM']]
+    X = raw_ds[["Raw"]]
+    y = raw_ds["PPM"]  
     prediction_mod = LinearRegression()
     prediction_mod.fit(X, y)
-    
+
     predicted_ppm = round(
         np.exp(
             prediction_mod.predict(
-                [[photodiode_value]]
+                [[info]]
             ) [0][0]
-        ) - 1,
-        2
+        ) -1, 2
     )
 
+    predicted_ppm = max(0, min(predicted_ppm, limit))
     return predicted_ppm
 
-print(predict_phosphate(81.93, 853.31))
+def main():
+    line = ser.readline().decode('utf-8').strip()
+    print(line)
+
+    if line:
+        try:
+            line = line.split(":")
+            nutrient = line[0]
+            is_measuring = False if len(nutrient) == 1 else True
+
+            info = sorted(
+                [float(i) for i in line[1].split(",") if i]
+            )
+            info = readADC(info)
+
+            if is_measuring:
+                nutrient, *zeroes = list(nutrient)
+                zero = float(''.join(zeroes))
+                ppm = predict(nutrient, zero, 1023, info)
+
+                return ppm
+            else:
+                return info
+        except IndexError, ValueError:
+            print("Invalid format. Expected format: 'Nzero:reading1,reading2,...' or 'Pzero:reading1,reading2,...' for measurements, and 'C:reading1,reading2,...' for calibration.")
+            return None
+    return None
+
+
+try:
+    while True:
+        serial_on = ser.in_waiting > 0
+        if serial_on:
+            reading = main()
+            if reading is not None:
+                ser.write(f"{reading:.2f}\n".encode())
+
+except KeyboardInterrupt:
+    pass
+
+finally:
+    ser.close()
