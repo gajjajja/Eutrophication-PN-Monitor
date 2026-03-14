@@ -59,11 +59,8 @@ n_data.compile_data()
 
 n_data.plot()
 
-X_n = n_data.x
-y_n = n_data.y
+nitr_model = n_data.train()
 
-nitr_model =  LinearRegression()
-nitr_model.fit(X_n, np.log(y_n)) 
 
 print(f'Nitrate R2: {metrics.r2_score(np.log(y_n), nitr_model.predict(X_n))}')
 

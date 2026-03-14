@@ -2,6 +2,7 @@ import pandas as pd
 import numpy as np
 import matplotlib.pyplot as plt
 from scipy.interpolate import interp1d
+from sklearn.linear_model import LinearRegression
 
 class Calibration:
     max_ppm = None
@@ -118,6 +119,18 @@ class Calibration:
         plt.legend()
         plt.grid(True)
         plt.show()
+    def train(self):
+        if self.ds is None:
+            raise ValueError("Data not compiled. Call compile_data() first.")
+        
+        X = self.x
+        y = self.y
+
+        model = LinearRegression()
+        model.fit(X, np.log(y))
+
+        self.model = model
+        return model
 
     
 
