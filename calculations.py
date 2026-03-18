@@ -2,12 +2,13 @@ import serial
 import pandas as pd
 from joblib import load
 from sklearn.linear_model import LinearRegression
-from datetime import date, time
+from datetime import date
+from time import sleep
 import csv
 import numpy as np
 
 ser = serial.Serial()
-ser.port = "dev/cu.usbserial-1140"
+ser.port = "/dev/tty.usbserial-1140"
 ser.baudrate = 9600
 ser.timeout = 1
 ser.dtr = False
@@ -15,7 +16,7 @@ ser.rts = False
 
 ser.open()
 
-time.sleep(2)
+sleep(2)
 
 phos_mod = load('phosphate_model.pkl')
 nitr_mod = load('nitrate_model.pkl')
@@ -82,8 +83,9 @@ def main():
     if line:
         try:
             line = line.split(":")
-            nutrient = line[0]
-            is_measuring = False if len(nutrient) == 1 else True
+            nutrient = list(line[0])
+            n = nutrient[0]
+            is_measuring = False if nutrient[0] == "C" else True
 
             info = sorted(
                 [float(i) for i in line[1].split(",") if i]
@@ -91,9 +93,8 @@ def main():
             info = readADC(info)
 
             if is_measuring:
-                nutrient, *zeroes = list(nutrient)
-                zero = float(''.join(zeroes))
-                ppm = predict(nutrient, zero, 1023, info)
+                zero = float(''.join(nutrient[1:]))
+                ppm = predict(n, zero, 1023, info)
 
                 return ppm
             else:

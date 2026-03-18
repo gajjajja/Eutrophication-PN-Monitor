@@ -3,7 +3,7 @@ import time
 from tkinter import *
 
 ser = serial.Serial()
-ser.port = "/dev/cu.usbserial-1140"
+ser.port = "/dev/tty.usbserial-1140"
 ser.baudrate = 9600
 ser.timeout = 1
 ser.dtr = False

@@ -42,29 +42,27 @@ print(f'Phosphate R2: {metrics.r2_score(np.log(y_p), phos_model.predict(X_p))}')
 joblib.dump(phos_model, 'phosphate_model.pkl')
 '''
 
-n_data = NitrateCalibrator(70)
-n_data.add_calibration(68.01, 753.99)
-n_data.add_calibration(66.94, 702.09)
-n_data.add_calibration(65.03, 693.34)
-n_data.add_calibration(82.0, 714.58)
-n_data.add_calibration(80.0, 751.77)
-n_data.add_calibration(76.00, 718.29)
-n_data.add_calibration(68.85, 705.29)
-n_data.add_calibration(68.99, 761.41)
-n_data.add_calibration(93.00, 748.66)
-n_data.add_calibration(89.00, 666.78)
-n_data.add_calibration(98.08, 726.13)
+n_model = NitrateCalibrator(70)
+n_model.add_calibration(68.01, 753.99)
+n_model.add_calibration(66.94, 702.09)
+n_model.add_calibration(65.03, 693.34)
+n_model.add_calibration(82.0, 714.58)
+n_model.add_calibration(80.0, 751.77)
+n_model.add_calibration(76.00, 718.29)
+n_model.add_calibration(68.85, 705.29)
+n_model.add_calibration(68.99, 761.41)
+n_model.add_calibration(93.00, 748.66)
+n_model.add_calibration(89.00, 666.78)
+n_model.add_calibration(98.08, 726.13)
+n_model.add_calibration(98.85, 635.53)
+n_model.add_calibration(99.36, 646.65)
 
-n_data.compile_data()
+n_model.compile_data()
 
-n_data.plot()
+n_model.train()
 
-nitr_model = n_data.train()
+print(f'Nitrate R2: {n_model.accuracy()}')
 
+print(f'Nitrate Prediction: {n_model.predict(99.03)}')
 
-print(f'Nitrate R2: {metrics.r2_score(np.log(y_n), nitr_model.predict(X_n))}')
-
-print(np.exp(nitr_model.predict([[90.65, 1023]])[0])-1)
-
-
-#joblib.dump(nitr_model, 'nitrate_model.pkl')
+joblib.dump(n_model.model, 'nitrate_model.pkl')

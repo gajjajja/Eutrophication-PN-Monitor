@@ -3,6 +3,11 @@ import numpy as np
 import matplotlib.pyplot as plt
 from scipy.interpolate import interp1d
 from sklearn.linear_model import LinearRegression
+from sklearn import metrics
+
+import warnings
+
+warnings.filterwarnings("ignore", category=UserWarning)
 
 class Calibration:
     max_ppm = None
@@ -119,6 +124,7 @@ class Calibration:
         plt.legend()
         plt.grid(True)
         plt.show()
+
     def train(self):
         if self.ds is None:
             raise ValueError("Data not compiled. Call compile_data() first.")
@@ -131,8 +137,21 @@ class Calibration:
 
         self.model = model
         return model
-
     
+    def accuracy(self):
+        if not hasattr(self, 'model'):
+            raise ValueError("Model not trained. Call train() first.")
+        
+        return metrics.r2_score(np.log(self.y), self.model.predict(self.x))
+        
+        return abs(self.mpa - self.last_prediction)
+    
+    def predict(self, zero, full = 1023):
+        if not hasattr(self, 'model'):
+            raise ValueError("Model not trained. Call train() first.")
+        
+        self.last_prediction = np.exp(self.model.predict([[zero, full]]))[0]
+        return self.last_prediction
 
 class PhosphateCalibrator(Calibration):
     max_ppm = 10
