@@ -10,40 +10,33 @@ from eutrocalibration import PhosphateCalibrator, NitrateCalibrator
 from scipy.interpolate import interp1d
 
 
+p_model = PhosphateCalibrator(3)
+p_model.add_calibration(95.02, 828.48)
+p_model.add_calibration(92, 934.67)
+p_model.add_calibration(99, 476.85)
+p_model.add_calibration(72.9, 369.49)
+p_model.add_calibration(120.17, 807.31)
+p_model.add_calibration(111.8, 791.68)
+p_model.add_calibration(106.5, 768.25)
+p_model.add_calibration(90.5, 678.25)
+p_model.add_calibration(120.38, 808.45)
+p_model.add_calibration(83.88, 800.94)
+p_model.add_calibration(57.89, 793.96)
+p_model.add_calibration(81.93, 853.31) 
 
-'''
-p_data = PhosphateCalibrator(3)
-p_data.add_calibration(95.02, 828.48) #Add data points
-p_data.add_calibration(92, 934.67)
-p_data.add_calibration(99, 476.85)
-p_data.add_calibration(72.9, 369.49)
-p_data.add_calibration(120.17, 807.31)
-p_data.add_calibration(111.8, 791.68)
-p_data.add_calibration(106.5, 768.25)
-p_data.add_calibration(90.5, 678.25)
-p_data.add_calibration(120.38, 808.45)
-p_data.add_calibration(83.88, 800.94)
-p_data.add_calibration(57.89, 793.96)
-p_data.add_calibration(81.93, 853.31) 
+p_model.compile_data()
 
-p_data.compile_data()
+p_model.train()
 
-p_data.plot()
+print(f'Phosphate R2: {p_model.accuracy()}')
 
+print(f'Phosphate Prediction: {p_model.predict(99.03)}')
 
-X_p = p_data.x
-y_p = p_data.y
+joblib.dump(p_model.model, 'phosphate_model.pkl')
 
-phos_model =  LinearRegression()
-phos_model.fit(X_p, np.log(y_p))
-
-print(f'Phosphate R2: {metrics.r2_score(np.log(y_p), phos_model.predict(X_p))}')
-
-joblib.dump(phos_model, 'phosphate_model.pkl')
-'''
 
 n_model = NitrateCalibrator(70)
-n_model.add_calibration(68.01, 753.99)
+'''n_model.add_calibration(68.01, 753.99)
 n_model.add_calibration(66.94, 702.09)
 n_model.add_calibration(65.03, 693.34)
 n_model.add_calibration(82.0, 714.58)
@@ -55,7 +48,19 @@ n_model.add_calibration(93.00, 748.66)
 n_model.add_calibration(89.00, 666.78)
 n_model.add_calibration(98.08, 726.13)
 n_model.add_calibration(98.85, 635.53)
-n_model.add_calibration(99.36, 646.65)
+n_model.add_calibration(99.36, 646.65)'''
+
+n_model.add_calibration(129, 549.44)
+n_model.add_calibration(145.31, 573.69)
+n_model.add_calibration(143.85, 572.40)
+n_model.add_calibration(139.97, 523.79)
+n_model.add_calibration(132.83, 541.06)
+n_model.add_calibration(131.06, 481.20)
+n_model.add_calibration(136.54, 438.70)
+n_model.add_calibration(138.25, 490.17)
+n_model.add_calibration(127.89, 473.29)
+n_model.add_calibration(123.00, 476.20)
+
 
 n_model.compile_data()
 

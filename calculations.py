@@ -69,7 +69,7 @@ def predict(nutrient, zero, saturated, info):
         np.exp(
             prediction_mod.predict(
                 [[info]]
-            ) [0][0]
+            ) [0]
         ) -1, 2
     )
 
@@ -81,27 +81,30 @@ def main():
     print(line)
 
     if line:
-        try:
-            line = line.split(":")
-            nutrient = list(line[0])
-            n = nutrient[0]
-            is_measuring = False if nutrient[0] == "C" else True
+        #try:
+        print(line)
+        line = line.split(":")
+        nutrient = list(line[0])
+        n = nutrient[0]
+        is_measuring = False if nutrient[0] == "C" else True
 
-            info = sorted(
-                [float(i) for i in line[1].split(",") if i]
-            )
-            info = readADC(info)
+        info = sorted(
+            [float(i) for i in line[1].split(",") if i]
+        )
+        info = readADC(info)
 
-            if is_measuring:
-                zero = float(''.join(nutrient[1:]))
-                ppm = predict(n, zero, 1023, info)
+        if is_measuring:
+            zero = float(''.join(nutrient[1:]))
+            ppm = predict(n, zero, 1023, info)
 
-                return ppm
-            else:
-                return info
-        except IndexError, ValueError:
-            print("Invalid format. Expected format: 'Nzero:reading1,reading2,...' or 'Pzero:reading1,reading2,...' for measurements, and 'C:reading1,reading2,...' for calibration.")
-            return None
+            print(ppm)
+            return ppm
+        else:
+            print(info)
+            return info
+        #except IndexError, ValueError:
+            #print("Invalid format. Expected format: 'Nzero:reading1,reading2,...' or 'Pzero:reading1,reading2,...' for measurements, and 'C:reading1,reading2,...' for calibration.")
+            #return None
     return None
 
 
