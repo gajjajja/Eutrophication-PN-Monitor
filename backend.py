@@ -1,11 +1,11 @@
 import serial
 import pandas as pd
 from joblib import load
-from sklearn.linear_model import LinearRegression
 from datetime import date
 from time import sleep
 import csv
 import numpy as np
+from scipy.optimize import curve_fit
 
 ser = serial.Serial()
 ser.port = "/dev/tty.usbserial-1140"
@@ -52,25 +52,24 @@ def predict(nutrient: str, zero: float, saturated: float, info: float) -> float:
         mppm = 1
         predicted_mppm = np.exp(phos_mod.predict([[zero, saturated]])[0])
     
-    ppm_for_model = [0, mppm]
+    def curve(x, a, b, c):
+        return a * np.exp(b * x) + c
+    
+    raw_points = np.array([zero, predicted_mppm, saturated])    
+    ppm_points = np.array([0, mppm, limit])
 
-    raw_data = {
-        "Raw": [zero, predicted_mppm],
-        "PPM": [np.log(i+1) for i in ppm_for_model]
-    }
+    parameters, _ = curve_fit(
+        curve,
+        raw_points,
+        ppm_points,
+        p0 = [1, 0.0001, 0],
+        maxfev = 10000
+    )
 
-    raw_ds = pd.DataFrame(raw_data)
-    X = raw_ds[["Raw"]]
-    y = raw_ds["PPM"]  
-    prediction_mod = LinearRegression()
-    prediction_mod.fit(X, y)
+    a, b, c = parameters
 
     predicted_ppm = round(
-        np.exp(
-            prediction_mod.predict(
-                [[info]]
-            ) [0]
-        )-1 , 2
+        float(curve(info, a, b, c)), 2
     )
 
     predicted_ppm = max(0, min(predicted_ppm, limit))

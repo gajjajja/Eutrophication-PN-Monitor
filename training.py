@@ -36,19 +36,6 @@ joblib.dump(p_model.model, 'phosphate_model.pkl')
 
 
 n_model = NitrateCalibrator(70)
-'''n_model.add_calibration(68.01, 753.99)
-n_model.add_calibration(66.94, 702.09)
-n_model.add_calibration(65.03, 693.34)
-n_model.add_calibration(82.0, 714.58)
-n_model.add_calibration(80.0, 751.77)
-n_model.add_calibration(76.00, 718.29)
-n_model.add_calibration(68.85, 705.29)
-n_model.add_calibration(68.99, 761.41)
-n_model.add_calibration(93.00, 748.66)
-n_model.add_calibration(89.00, 666.78)
-n_model.add_calibration(98.08, 726.13)
-n_model.add_calibration(98.85, 635.53)
-n_model.add_calibration(99.36, 646.65)'''
 
 n_model.add_calibration(129, 549.44)
 n_model.add_calibration(145.31, 573.69)
