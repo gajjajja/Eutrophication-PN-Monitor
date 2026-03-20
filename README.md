@@ -8,7 +8,7 @@
 
 ## Installation and Setup
 
-Prerequisites: conda, python (3.8+), Arduino IDE
+Prerequisites: conda, python (3.8+ for usage, 3.10+ for dev), Arduino IDE
 
 Clone the repository 
 ```
@@ -78,10 +78,10 @@ Root: This contains the files for actually measuring the ppm
     * ```gen N 100```: Generates a random phosphate scan with 100 as the zero
     * ```help```: Shows the protocol reference
     * ```quit```: Closes the localhost
-  - **backend_sim.py**: Allows for testing python code but using the serial simulation from ```serial_sim.py``` instead of a connected arduino serial. Run in terminal using ```python backend_sim.py```
+  - **backend_sim.py**: Allows for testing python code but using the serial simulation from ```serial_sim.py``` instead of a connected arduino serial. Run in terminal using ```python backend_sim.py``` _BEFORE_ `serial_sim.py`
 
 /Calibration_Testing: This directory contains the code for testing the raw zero and corresponding raw midpoint samples for phosphate and nitrate. It is vital for calibration. 
   - **Calibration_Testing.ino**: Compile and push to the Arduino
   - **backend.py**: Run in terminal on PC ```python backend.py```
 
-  * **Function**: Use the select button to read the respective nitrate and phosphate sample, scroll button to choose phosphate or nitrate. It sends the raw photodiodes to the computer via serial then returns them to the machine to display on the LCD. These values are what will be inputted for calibration
+  * *Operation*: Use the select button to read the respective nitrate and phosphate sample, scroll button to choose phosphate or nitrate. It sends the raw photodiodes to the computer via serial then returns them to the machine to display on the LCD. These values are what will be inputted for calibration

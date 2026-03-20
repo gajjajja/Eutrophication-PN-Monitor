@@ -1,10 +1,10 @@
 """
-eutro_backend.py  —  EutroDetector Serial Simulator · BACKEND
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-Run this FIRST in one terminal:
-    python eutro_backend.py
+backend_sim.py  —  EutroDetector Serial Simulator · BACKEND
 
-It listens on localhost:65432 for the frontend (eutro_terminal.py).
+Run this FIRST in one terminal:
+    python backend_sim.py
+
+It listens on localhost:65432 for the frontend (serial_sim.py).
 """
 
 import socket
@@ -19,7 +19,7 @@ from datetime import datetime
 HOST = "127.0.0.1"
 PORT = 65432
 
-# ── Load ML models. Do not edit this part unless you know what you're doing.
+# -- Load ML models. Do not edit this part unless you know what you're doing.
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 
 def load_model(filename):
@@ -36,57 +36,61 @@ phos_mod = load_model("phosphate_model.pkl")
 nitr_mod  = load_model("nitrate_model.pkl")
 print("[backend] ML models loaded ✓")
 
-#Code that you can edit: 
+#Code that you can edit: -------------------------------------------------------------
 def readADC(info: list) -> float:
     info = sorted(info)
     sample_amount = len(info)
-    if sample_amount == 0:
-        raise ValueError("Empty value list")
 
-    median = (info[sample_amount // 2]
-              if sample_amount % 2 == 1
-              else (info[sample_amount // 2] + info[sample_amount // 2 - 1]) / 2)
+    median = np.median(info)
 
-    bound = 15         
-    max_upper = (100 + bound) / 100 * median
-    min_lower = (100 - bound) / 100 * median
+    bound = 15
+    upper_bound = (100+bound)/100
+    lower_bound = (100-bound)/100
 
-    for i in range(len(info)):
-        if info[i] > max_upper or info[i] < min_lower:
-            info[i] = median
+    max_upper = median * upper_bound
+    min_lower = median * lower_bound
 
-    return sum(info) / sample_amount
+    for i, index in enumerate(info):
+        if index > max_upper or index < min_lower:
+            info[i] = median  # fixed: was info[index]
+    
+    final_reading = sum(info) / sample_amount
+    return final_reading
 
 
 def predict(nutrient: str, zero: float, saturated: float, info: float) -> float:
     if nutrient == "N":
         limit = 160
-        mppm  = 70
+        mppm = 70
         predicted_mppm = np.exp(nitr_mod.predict([[zero, saturated]])[0])
+
     elif nutrient == "P":
         limit = 10
-        mppm  = 3
+        mppm = 1
         predicted_mppm = np.exp(phos_mod.predict([[zero, saturated]])[0])
-    else:
-        raise ValueError(f"Unknown nutrient '{nutrient}' — use N or P")
+    
+    ppm_for_model = [0, mppm]
 
-    ppm_for_model = [0, mppm, limit]
     raw_data = {
-        "Raw": [zero, predicted_mppm, saturated],
-        "PPM": [np.log(i + 1) for i in ppm_for_model],
+        "Raw": [zero, predicted_mppm],
+        "PPM": [np.log(i+1) for i in ppm_for_model]
     }
 
     raw_ds = pd.DataFrame(raw_data)
     X = raw_ds[["Raw"]]
-    y = raw_ds[["PPM"]]
+    y = raw_ds["PPM"]  
     prediction_mod = LinearRegression()
     prediction_mod.fit(X, y)
 
     predicted_ppm = round(
-        np.exp(prediction_mod.predict([info])[0]), 2
+        np.exp(
+            prediction_mod.predict(
+                [[info]]
+            ) [0]
+        )-1 , 2
     )
 
-    predicted_mppm = max(0.0, min(predicted_ppm, float(limit)))
+    predicted_ppm = max(0, min(predicted_ppm, limit))
 
     fields = ["timestamp", "nutrient", "zero", "saturated", "raw", "ppm"]
     log_entry = {
@@ -95,21 +99,26 @@ def predict(nutrient: str, zero: float, saturated: float, info: float) -> float:
         "zero": zero,
         "saturated": saturated,
         "raw": info,
-        "ppm": predicted_mppm
+        "ppm": predicted_ppm
     }
 
-    with open(os.path.join(SCRIPT_DIR, "data.csv"), mode="a", newline="") as file:
+    csv_path = os.path.join(SCRIPT_DIR, "data.csv")
+    file_exists = os.path.isfile(csv_path) and os.path.getsize(csv_path) > 0
+
+    with open(csv_path, mode="a", newline="\n") as file:
         writer = csv.DictWriter(file, fieldnames=fields)
-        if file.tell() == 0:
+        if not file_exists:
             writer.writeheader()
         writer.writerow(log_entry)
-
-    return predicted_mppm
+    
+    return predicted_ppm
 
 #Do not edit below this line unless you know what you're doing. The TCP server code is a bit more complex, but it just listens for lines of text, processes them with process_line(), and sends back the response.
+
+#------------------------------------------------------------------------------
 def process_line(line: str):
     """
-    Mirrors your original main() logic.
+    Mirrors original main() logic.
     Returns (response_str, human_readable_str) or raises on bad input.
 
     Arduino serial protocol:
@@ -137,7 +146,7 @@ def process_line(line: str):
     is_measuring = len(nutrient_field) > 1   # 'C' → calibration; 'N850' → measurement
 
     if not is_measuring:
-        # Calibration — just return the filtered reading
+        # Calibration- return the filtered reading
         response  = f"{filtered:.2f}"
         human     = f"[Calibration]  filtered avg = {filtered:.2f}  ({len(raw_values)} samples)"
         return response, human
@@ -154,7 +163,7 @@ def process_line(line: str):
         return response, human
 
 
-# ── TCP server ────────────────────────────────────────────────────────────────
+# -- TCP server ----------------------------------------------------------------------
 
 def run_server():
     with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as srv:
@@ -174,7 +183,9 @@ def run_server():
                     except ConnectionResetError:
                         break
                     if not chunk:
-                        break
+                        # Terminal disconnected — shut backend down too
+                        print("[backend] Terminal disconnected. Shutting down.")
+                        return
 
                     buf += chunk
                     while "\n" in buf:
@@ -196,8 +207,6 @@ def run_server():
                             err_msg = f"ERROR: {e}"
                             print(f"[backend]   {err_msg}\n")
                             conn.sendall((err_msg + "\n").encode("utf-8"))
-
-            print(f"[backend] Terminal disconnected. Waiting for next connection …\n")
 
 
 if __name__ == "__main__":

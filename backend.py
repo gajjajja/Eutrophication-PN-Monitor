@@ -21,7 +21,7 @@ sleep(2)
 phos_mod = load('phosphate_model.pkl')
 nitr_mod = load('nitrate_model.pkl')
 
-def readADC(info):
+def readADC(info: list) -> float:
     info = sorted(info)
     sample_amount = len(info)
 
@@ -36,12 +36,12 @@ def readADC(info):
 
     for i, index in enumerate(info):
         if index > max_upper or index < min_lower:
-            info[index] = median
+            info[i] = median
     
     final_reading = sum(info) / sample_amount
     return final_reading
 
-def predict(nutrient, zero, saturated, info):
+def predict(nutrient: str, zero: float, saturated: float, info: float) -> float:
     if nutrient == "N":
         limit = 160
         mppm = 70
@@ -52,10 +52,10 @@ def predict(nutrient, zero, saturated, info):
         mppm = 1
         predicted_mppm = np.exp(phos_mod.predict([[zero, saturated]])[0])
     
-    ppm_for_model = [0, mppm, limit]
+    ppm_for_model = [0, mppm]
 
     raw_data = {
-        "Raw": [zero, predicted_mppm, saturated],
+        "Raw": [zero, predicted_mppm],
         "PPM": [np.log(i+1) for i in ppm_for_model]
     }
 
@@ -70,7 +70,7 @@ def predict(nutrient, zero, saturated, info):
             prediction_mod.predict(
                 [[info]]
             ) [0]
-        ) -1, 2
+        )-1 , 2
     )
 
     predicted_ppm = max(0, min(predicted_ppm, limit))
