@@ -1,7 +1,6 @@
 import serial
 import pandas as pd
 from joblib import load
-from datetime import date
 from time import sleep
 import csv
 import numpy as np
@@ -15,11 +14,14 @@ ser.dtr = False
 ser.rts = False
 
 ser.open()
+print("[backend] Serial connection opened ✓")
 
 sleep(2)
 
 phos_mod = load('phosphate_model.pkl')
 nitr_mod = load('nitrate_model.pkl')
+
+print("[backend] ML models loaded ✓")
 
 def readADC(info: list) -> float:
     info = sorted(info)
@@ -80,8 +82,6 @@ def main():
     print(line)
 
     if line:
-        #try:
-        print(line)
         line = line.split(":")
         nutrient = list(line[0])
         n = nutrient[0]
@@ -101,9 +101,6 @@ def main():
         else:
             print(info)
             return info
-        #except IndexError, ValueError:
-            #print("Invalid format. Expected format: 'Nzero:reading1,reading2,...' or 'Pzero:reading1,reading2,...' for measurements, and 'C:reading1,reading2,...' for calibration.")
-            #return None
     return None
 
 
