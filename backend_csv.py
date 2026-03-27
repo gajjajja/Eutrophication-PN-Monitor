@@ -72,7 +72,7 @@ def predict(nutrient: str, zero: float, saturated: float, info: float) -> float:
     a, b, c = parameters
 
     predicted_ppm = round(
-        float(curve(info, a, b, c)), 2
+        float(curve(info, a, b, c)), 3
     )
 
     predicted_ppm = max(0, min(predicted_ppm, limit))
@@ -95,7 +95,7 @@ def predict(nutrient: str, zero: float, saturated: float, info: float) -> float:
 
 def main():
     line = ser.readline().decode('utf-8').strip()
-    print(line)
+    #print(line)
 
     if line:
         line = line.split(":")
@@ -112,7 +112,7 @@ def main():
             zero = float(''.join(nutrient[1:]))
             ppm = predict(n, zero, 1023, info)
 
-            print(ppm)
+            #print(ppm)
             return ppm
         else:
             print(info)
@@ -126,7 +126,7 @@ try:
         if serial_on:
             reading = main()
             if reading is not None:
-                ser.write(f"{reading:.2f}\n".encode())
+                ser.write(f"{reading:.3f}\n".encode())
 
 except KeyboardInterrupt:
     pass

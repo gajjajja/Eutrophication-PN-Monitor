@@ -1,30 +1,12 @@
 /*
 Eutrodecector: Phosphorus-Nitrogen Monitor v94
 Atish Anuramchand, Arjun Gajja, Shreehan Pawar
-
-Contains serial monitor output for debugging
-Contains PySerial
-
-Split into 6 functions:
-    void setup(): Runs initially- for calibrating.
-
-    void loop(): Runs after setup- contains the menus for selecting whether to scan nitrate or phosphate.
-
-    void scanNO3(): Runs after the "Scan NO3" is selected in loop(). Contains the code to display the ppm on the display.
-
-    void scanPO4(): Runs after the "Scan PO4" is selected in loop(). Contains the code to display the ppm on the display.
-
-    float nitratePPM(x): Is run inside scanNO3. The parameter, float x, is the photodiode reading value. The function returns the ppm value.
-
-    float phosphatePPM(x): Is run inside scanPO4. The parameter, float x, is the photodiode reading value. The function returns the ppm value.
-
-    float readADC(pin): This function contains the code to take a photodiode reading with minimal noise. It first takes a few samples to warm up the photodiodes, then takes 50 samples, finds its median, normalizes  outliers, then returns the average of the photodiode readings. The parameter, int pin, is the pin number the photodiode is connected to.
 */
 
 #include <Wire.h>
 #include <LiquidCrystal_I2C.h>
 
-LiquidCrystal_I2C lcd(0x3F, 16, 2); // Set the LCD address to 0x3F for a 16 chars and 2 line display
+LiquidCrystal_I2C lcd(0x3F, 16, 2);
 
 // Define global variables
 

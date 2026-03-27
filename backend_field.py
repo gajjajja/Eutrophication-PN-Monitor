@@ -1,3 +1,4 @@
+#Backend script for field use 
 import serial
 import pandas as pd
 import numpy as np
@@ -5,7 +6,7 @@ from joblib import load
 from sklearn.linear_model import LinearRegression
 from time import sleep
 
-# Load models
+#Load models
 phos_mod = load('phosphate_model.pkl')
 nitr_mod = load('nitrate_model.pkl')
 
@@ -36,14 +37,14 @@ def main():
     try:
         line = ser.readline().decode('utf-8').strip()
         if line:
-            # Expected: p0, n0, p_raw, n_raw
+            #Expected: p0, n0, p_raw, n_raw
             vals = [float(x) for x in line.split(",")]
             p0, n0, p_raw, n_raw = vals
            
             p_ppm = predict("P", p0, 1023, p_raw)
             n_ppm = predict("N", n0, 1023, n_raw)
            
-            # Send back to Arduino
+            #Return to Arduino
             response = f"{p_ppm},{n_ppm}\n"
             ser.write(response.encode())
             print(f"Calculated - PO4: {p_ppm}, NO3: {n_ppm}")

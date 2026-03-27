@@ -21,6 +21,7 @@ sleep(2)
 phos_mod = load('phosphate_model.pkl')
 nitr_mod = load('nitrate_model.pkl')
 
+
 print("[backend] ML models loaded ✓")
 
 def readADC(info: list) -> float:
@@ -54,6 +55,8 @@ def predict(nutrient: str, zero: float, saturated: float, info: float) -> float:
         mppm = 1
         predicted_mppm = np.exp(phos_mod.predict([[zero, saturated]])[0])
     
+    print(f"Predicted midpoint: {predicted_mppm}")
+    
     def curve(x, a, b, c):
         return a * np.exp(b * x) + c
     
@@ -71,7 +74,7 @@ def predict(nutrient: str, zero: float, saturated: float, info: float) -> float:
     a, b, c = parameters
 
     predicted_ppm = round(
-        float(curve(info, a, b, c)), 2
+        float(curve(info, a, b, c)), 5
     )
 
     predicted_ppm = max(0, min(predicted_ppm, limit))
@@ -91,12 +94,13 @@ def main():
             [float(i) for i in line[1].split(",") if i]
         )
         info = readADC(info)
+        print("Average ADC reading:", info)
 
         if is_measuring:
             zero = float(''.join(nutrient[1:]))
             ppm = predict(n, zero, 1023, info)
 
-            print(ppm)
+            print("Predicted ppm:", ppm)
             return ppm
         else:
             print(info)
