@@ -29,7 +29,7 @@ bool mode = 1; // 0 = PO4, 1 = NO3
 
 void setup()
 {
-    // Begin serial monnitor
+    // Begin serial monitor
     Serial.begin(9600);
 
     // Initialize LEDs and Buttons
