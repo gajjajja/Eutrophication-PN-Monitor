@@ -1,5 +1,5 @@
 /*
-Eutrodecector: Phosphorus-Nitrogen Monitor v94
+Eutrodetector: Phosphorus-Nitrogen Monitor v94
 Atish Anuramchand, Arjun Gajja, Shreehan Pawar
 */
 
