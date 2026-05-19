@@ -1,10 +1,10 @@
 # Eutrodetector: A Eutrophication Phosphorus-Nitrogen Monitor
 
 ## Features: 
-  - Precise curves that model photodiode-to-ppm amount for both phosphate and nitrate, based on API kits
+  - Precise curves that model photodiode-to-ppm amount for both phosphate and nitrate, based on API kits and utilizing the Beer-Lambert law
   - A python based regressor that creates curves for the most accurate predicitons
   - Support for an intuitive 2-button interface on the machine for precise and accurate navigation using C++ (arduino)
-  - Optional version for field use without a connected PC- calculates once connected to a PC
+  - Optional version for field use without a connected PC- stores on EEPROM and calculates once connected to a PC
 
 ## Installation and Setup
 
